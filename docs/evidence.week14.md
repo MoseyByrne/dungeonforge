@@ -26,6 +26,13 @@ ALL | grep -c 'case DELVE_SURVIVED'            # consumers
 python3 scripts/codeonly.py src/main/java/dungeonforge/core/GameWorld.java | grep -c 'populatorFor('
 WALK | grep -c 'Deep Delver'
 jshell --class-path target/classes scripts/heavytake.jsh 2>/dev/null
+0
+2
+0
+2
+0
+0
+floor 1 -> 1   carried false
 ```
 
 **0.1** Write the six numbers and the `heavytake` line.
