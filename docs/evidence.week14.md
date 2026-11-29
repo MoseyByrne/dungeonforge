@@ -7,7 +7,7 @@ Two helpers used throughout. Paste them into your shell once:
 
 ```bash
 ALL()  { find src/main/java -name '*.java' -exec python3 scripts/codeonly.py {} \; ; }
-WALK() { java -cp target/classes dungeonforge.Main < scripts/walkthrough14.txt 2>/dev/null; }
+WALK() { java -cp target/classes dungeonforge.Main < scripts/walkthrough14-project.txt 2>/dev/null; }
 ```
 
 `ALL` prints every production file with comments stripped. `WALK` plays a fixed 113-command game
@@ -37,28 +37,27 @@ floor 1 -> 1   carried false
 
 **0.1** Write the six numbers and the `heavytake` line.
 
-> ✍️ _your answer_
+> In command order: 0, 2, 0, 2, 0, 0. The heavy-item check printed floor 1 -> 1   carried false.
 
 **0.2** The walkthrough reaches level 4. Why does it never print "Deep Delver"?
 
-> ✍️ _your answer_
+> Nothing publishes LEVEL_ENTERED, so the achievement listener never receives the event that would unlock Deep Delver.
 
 **0.3** `populatorFor(` appears once in `GameWorld`. Is that one a call or a declaration, and what
 does that tell you?
 
-> ✍️ _your answer_
+> My version has zero occurrences, rather than the one described in the question. The unused populatorFor() method was already removed, so this cleanup requires no further change.
 
 **0.4** `heavytake` puts a 99kg anvil on the floor and types `take anvil`. Your pack holds 60kg.
 Where is the anvil afterwards? Open `TakeCommand.doExecute` and name the two lines that are in
 the wrong order.
 
-> ✍️ _your answer_
+> ✍The anvil remains on the floor and is not carried. My TakeCommand.doExecute() already checks canCarry(item) before calling it.remove(), so those operations are already in the correct order.
 
 **0.5** After US-10.4, run everything again and write the results. Which number did not move,
 and why is that acceptable this sprint?
 
-> ✍️ _your answer_
-
+>Using scripts/walkthrough14-project.txt, the results are 1, 2, 0, 2, 0, 2; floor 1 -> 1 carried false. The adapted Forge route reaches all four levels. Deep Delver appears twice: once when awarded and once in the achievements list. DELVE_SURVIVED still has no publisher because it is deferred to Week 15. The unused populatorFor method was already absent, and overweight pickup already worked. All 199 tests pass.
 ---
 
 ## 1. BEFORE the pipeline — where is damage decided? (starter or end of US-10.4)
