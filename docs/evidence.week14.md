@@ -75,17 +75,17 @@ grep -c 'You die in the dark' /tmp/before-11.1.txt
 
 **1.1** Write the six numbers.
 
-> ✍️ _your answer_
+> 3, 3, 1, 29, 248, 2. The last number counts death-message occurrences, not separate deaths.
 
 **1.2** Open `Combat.monsterActs`. A melee blow and a ranged blow are computed in two different
 `case` arms. List every rule about damage you can find in `Combat`, and say which arm applies it.
 
-> ✍️ _your answer_
+> Both melee and ranged attacks use the monster’s attack power multiplied by its state’s damage multiplier, rounded and clamped to at least 1 by damageFrom(). The ranged arm additionally multiplies that result by 0.8, rounds again, and clamps it to at least 1. Neither applies player defense.
 
 **1.3** If you had to add "defense reduces damage" today, how many places in `Combat` would you
 edit?
 
-> ✍️ _your answer_
+> Two places if defense is applied separately in the melee and ranged arms. The shared helper could reduce duplication, but placing defense there would apply it before the ranged penalty, so the order matters.
 
 ---
 
@@ -100,16 +100,16 @@ grep 'DEF' /tmp/before-11.1.txt | tail -1
 
 **2.1** Write the three numbers and paste the status line.
 
-> ✍️ _your answer_
+> 0, 0, 3
 
 **2.2** The status line says `DEF 3`. What has that 3 done for the player in eleven weeks?
 Answer with a number from 2.1.
 
-> ✍️ _your answer_
+> It has reduced incoming damage by zero: the search found 0 readers of getDefense() outside its declaration.
 
 **2.3** Every theme kit creates an `Armor`. What can a player do with one?
 
-> ✍️ _your answer_
+> The player can carry, inspect, and drop armor, but cannot equip it or benefit from its defense.
 
 ---
 
@@ -121,24 +121,29 @@ printf 'equip sword\ndrop sword\nstatus\nquit\n' | java -cp target/classes dunge
 
 **3.1** Write the number. What should it be?
 
-> ✍️ _your answer_
+> 2; it should be 0. Both status and the final summary still report the dropped weapon as wielded.
 
 **3.2** Which command forgot something, and what?
 
-> ✍️ _your answer_
+> The drop command removes the weapon from inventory but fails to clear the player’s equipped-weapon reference.
 
 ---
 
 ## 4. AFTER US-11.1 — the receipt for "nothing changed"
 
 ```bash
-python3 scripts/codeonly.py $C | grep -c 'takeDamage('
-python3 scripts/codeonly.py $C | grep -c 'damageFrom'
-python3 scripts/codeonly.py $C | grep -c '0\.8'
+C=src/main/java/dungeonforge/core/Combat.java
+WALK() { java -cp target/classes dungeonforge.Main < scripts/walkthrough14-project.txt 2>/dev/null; }
+
+python scripts/codeonly.py "$C" | grep -c 'takeDamage('
+python scripts/codeonly.py "$C" | grep -c 'damageFrom'
+python scripts/codeonly.py "$C" | grep -c '0\.8'
 WALK > /tmp/after-11.1.txt
 diff /tmp/before-11.1.txt /tmp/after-11.1.txt | wc -l
 ls src/main/java/dungeonforge/damage | wc -l
-mvn -q test; grep -h 'Tests run:' target/surefire-reports/*.txt | awk -F'[:,]' '{s+=$2} END{print s}'
+mvn -q test
+grep -h 'Tests run:' target/surefire-reports/*.txt |
+  awk -F'[:,]' '{s+=$2} END{print s}'
 ```
 
 (If your `/tmp/before-11.1.txt` was taken on the *starter*, re-take it at your US-10.4 commit:
@@ -146,17 +151,17 @@ US-10.4 adds three `== Level` lines, and those are not this story's doing.)
 
 **4.1** Write the seven numbers.
 
-> ✍️ _your answer_
+> 2, 0, 0, 0, 6, 207
 
-**4.2** `diff` printed 0 lines over a 419-line transcript with 30 blows in it. What does that
+**4.2** `diff` printed 0 lines over a 527-line transcript with 29 blows in it. What does that
 prove, and what does it not prove?
 
-> ✍️ _your answer_
+> The identical transcript shows that this seed and command sequence produced unchanged observable behavior, including 29 blows totaling 248 damage. It does not prove equivalence for every possible game; the 240-case comparison test checks additional damage combinations.
 
 **4.3** Six new files and `Combat` got one line shorter. Was that a good trade *so far*?
 Be honest; §5 will change your answer.
 
-> ✍️ _your answer_
+> So far, six new files add complexity without changing gameplay, but the damage rules now have an explicit order and can be changed independently of Combat.
 
 ---
 

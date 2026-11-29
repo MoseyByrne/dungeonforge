@@ -10,6 +10,8 @@ import dungeonforge.events.EventType;
 import dungeonforge.events.GameEvent;
 import dungeonforge.states.DeadState;
 import dungeonforge.states.MonsterState;
+import dungeonforge.damage.DamagePipeline;
+import dungeonforge.damage.Hit;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,8 +27,20 @@ import java.util.List;
 public class Combat {
 
     private final EventBus bus;
+    private final DamagePipeline pipeline;
 
-    public Combat(EventBus bus) { this.bus = bus; }
+    public Combat(EventBus bus) {
+        this(bus, DamagePipeline.standard());
+    }
+
+    public Combat(EventBus bus, DamagePipeline pipeline) {
+        this.bus = bus;
+        this.pipeline = pipeline;
+    }
+
+    public DamagePipeline getPipeline() {
+        return pipeline;
+    }
 
     /** One round of MONSTER actions. */
     public void monsterTurns(Player player, Room room) {
@@ -66,17 +80,12 @@ public class Combat {
         if (action == null) return;
 
         switch (action.getType()) {
-            case ATTACK -> {
-                int dmg = damageFrom(m);
+            case ATTACK, RANGED_ATTACK -> {
+                int dmg = pipeline.resolve(new Hit(m, player, action.getType()));
                 player.takeDamage(dmg);
                 bus.publish(GameEvent.of(EventType.DAMAGE_TAKEN,
-                        "source", m.getName(), "amount", dmg, "flavor", action.getFlavor()));
-            }
-            case RANGED_ATTACK -> {
-                int dmg = Math.max(1, (int) Math.round(damageFrom(m) * 0.8));
-                player.takeDamage(dmg);
-                bus.publish(GameEvent.of(EventType.DAMAGE_TAKEN,
-                        "source", m.getName(), "amount", dmg, "flavor", action.getFlavor()));
+                        "source", m.getName(), "amount", dmg,
+                        "flavor", action.getFlavor()));
             }
             case FLEE -> {
                 room.getMonsters().remove(m);
@@ -91,11 +100,6 @@ public class Combat {
             }
             case WAIT -> bus.publish(GameEvent.message(action.getFlavor()));
         }
-    }
-
-    /** Damage scaling is the STATE's answer too. No state name appears in this class. */
-    private int damageFrom(Monster m) {
-        return Math.max(1, (int)Math.round(m.getAttackPower() * m.getState().damageMultiplier()));
     }
 
     public void playerStrikes(Player player, Monster target) {
