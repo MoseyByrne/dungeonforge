@@ -7,6 +7,7 @@ import dungeonforge.core.Room;
 import dungeonforge.items.Item;
 import dungeonforge.items.Weapon;
 import dungeonforge.items.Chest;
+import dungeonforge.items.Armor;
 import dungeonforge.states.MonsterState;
 
 import java.util.ArrayList;
@@ -42,6 +43,7 @@ public final class TurnSnapshot {
     private final Map<Chest, List<Item>> chestContents =
             new IdentityHashMap<>();
     private final Weapon equipped;
+    private final Armor worn;
 
     private final Map<Monster, Integer> monsterHp = new IdentityHashMap<>();
     private final Map<Monster, CombatStrategy> monsterStrategies = new IdentityHashMap<>();
@@ -57,6 +59,7 @@ public final class TurnSnapshot {
         this.xp = player.getXp();
         this.inventory = new ArrayList<>(player.getInventory());
         this.equipped = player.getEquippedWeapon();
+        this.worn = player.getWornArmor();
 
         this.monsters = new ArrayList<>(room.getMonsters());
         this.floorItems = new ArrayList<>(room.getFloorItems());
@@ -85,6 +88,7 @@ public final class TurnSnapshot {
         player.getInventory().clear();
         player.getInventory().addAll(inventory);
         player.equip(equipped);
+        player.wear(worn);
 
         room.getMonsters().clear();
         room.getMonsters().addAll(monsters);          // brings back anything that fled

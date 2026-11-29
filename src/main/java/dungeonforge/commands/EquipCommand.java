@@ -2,6 +2,7 @@ package dungeonforge.commands;
 
 import dungeonforge.items.Item;
 import dungeonforge.items.Weapon;
+import dungeonforge.items.Armor;
 
 /**
  * WEEK 9 (PROVIDED) -- the command you costed out in Week 7's evidence sheet.
@@ -27,6 +28,14 @@ public class EquipCommand extends AbstractCommand {
         if (item == null) {
             bus().message("You are not carrying anything like that.");
             return false;
+        }
+        if (item instanceof Armor armor) {
+            Armor previous = player().wear(armor);
+            bus().message("You wear the " + armor.getName()
+                    + (previous == null
+                    ? "."
+                    : ", removing the " + previous.getName() + "."));
+            return true;
         }
         if (!(item instanceof Weapon w)) {
             bus().message("You cannot equip " + item.getName() + ".");

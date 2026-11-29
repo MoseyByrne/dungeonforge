@@ -189,32 +189,31 @@ printf 'equip sword\ndrop sword\nstatus\nquit\n' | java -cp target/classes dunge
 
 **5.1** How many tests failed the moment defense started working? Name them.
 
-> ✍️ _your answer_
+> One test failed: PipelineProxyTest.theStandardPipelineListsItsRulesInOrder. It expected three steps, but the standard pipeline now includes DefenseStep before MinimumDamageStep. The other 206 tests passed.
 
-**5.2** Every monster blow in the game just got 3 points weaker and 195 of 196 tests did not
+**5.2** Every monster blow in the game just got 3 points weaker and 206 of 207 tests did not
 notice. Is that good news or bad news?
 
-> ✍️ _your answer_
+> ✍It exposes a coverage gap: most tests did not check the standard pipeline’s exact damage results. The one failure detected the changed rule list, while the new defense tests will verify the changed behavior.
 
 **5.3** Write the eight numbers from the second block and paste the status line.
 
-> ✍️ _your answer_
+>The seven numeric outputs are 0, 1, 31, 57, 0, 0, 0: Combat diff lines, DefenseStep registrations, blows, total damage, death messages, equip refusals, and wielding mentions after dropping the sword. `  Delver  HP 46/80  ATK 15  DEF 12  Gold 814  XP 407  Carry 33.0/60.0kg  wielding Notched Shortsword [dmg 5] (2.5kg, 25g)  wearing Direwolf pup`
 
-**5.4** Same 113 commands. Before: 30 blows, 247 damage, dead in the boss room. After: 33 blows,
-59 damage, alive. Why are there *more* blows?
+**5.4** Same 113 commands. Before: 29 blows, 248 damage, dead in the boss room. After: 31 blows, 57 damage, alive. Why are there *more* blows?
 
-> ✍️ _your answer_
+> There are more blows because the player survives longer, allowing combat to continue beyond the point where the earlier run ended.
 
 **5.5** `git diff --stat` on `Combat.java` printed nothing. Finish this sentence with numbers:
 "Adding the defense rule cost ___ new class(es) and ___ changed line(s) in the pipeline, and ___
 line(s) in `Combat`."
 
-> ✍️ _your answer_
+> Adding the defense rule cost 1 new class and 1 changed line in the pipeline, and 0 lines in Combat.
 
-**5.6** 33 blows cost 59 points, under 2 a blow, with `DEF 12`. Which step is doing most of the
+**5.6** 31 blows cost 57 points, under 2 a blow, with `DEF 12`. Which step is doing most of the
 work now, and is that a pattern problem or a numbers problem?
 
-> ✍️ _your answer_
+>DefenseStep does most of the damage reduction by subtracting the player’s total defense, while MinimumDamageStep keeps each blow at least 1. Whether DEF 12 makes combat too easy is a balance problem, not a pattern problem.
 
 ---
 
