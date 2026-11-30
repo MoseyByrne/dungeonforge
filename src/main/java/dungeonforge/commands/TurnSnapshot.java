@@ -8,6 +8,7 @@ import dungeonforge.items.Item;
 import dungeonforge.items.Weapon;
 import dungeonforge.items.Chest;
 import dungeonforge.items.Armor;
+import dungeonforge.items.LockedChest;
 import dungeonforge.states.MonsterState;
 
 import java.util.ArrayList;
@@ -42,6 +43,7 @@ public final class TurnSnapshot {
     private final List<Item> floorItems;
     private final Map<Chest, List<Item>> chestContents =
             new IdentityHashMap<>();
+    private final List<Runnable> lockMementos = new ArrayList<>();
     private final Weapon equipped;
     private final Armor worn;
 
@@ -67,6 +69,9 @@ public final class TurnSnapshot {
             if (item instanceof Chest chest) {
                 chestContents.put(
                         chest, new ArrayList<>(chest.getContents()));
+            }
+            if (item instanceof LockedChest lockedChest) {
+                lockMementos.add(lockedChest.memento());
             }
         }
 
@@ -99,7 +104,9 @@ public final class TurnSnapshot {
             chest.getContents().clear();
             chest.getContents().addAll(entry.getValue());
         }
-
+        for (Runnable putBack : lockMementos) {
+            putBack.run();
+        }
         for (Map.Entry<Monster, Integer> e : monsterHp.entrySet()) {
             e.getKey().setHp(e.getValue());
         }

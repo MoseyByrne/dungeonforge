@@ -7,13 +7,13 @@ import dungeonforge.events.AchievementSystem;
 import dungeonforge.events.Quest;
 import dungeonforge.events.QuestTracker;
 import dungeonforge.items.Item;
-import dungeonforge.items.Chest;
 import dungeonforge.states.GameOverState;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Iterator;
 
 /**
  * WEEK 7 -- COMMAND (the INVOKER).
@@ -121,6 +121,7 @@ public class CommandParser {
             else c.getBus().message("There is nothing left to undo.");
         }));
         alias("z", "undo");
+        register("unlock", UnlockCommand::new);
 
         // --- read-only commands ---
         register("look", (c, a) -> new SimpleCommand("look",
@@ -181,9 +182,6 @@ public class CommandParser {
         Room room = ctx.getCurrentRoom();
         // Loot takes top-level objects; a chest brings its contents with it.
         List<Item> targets = new ArrayList<>(room.getFloorItems());
-        for (Item item : room.asContents()) {
-            targets.add(item);
-        }
 
         if (targets.isEmpty()) {
             return new NoCommand(ctx.getBus(), "There is nothing here to loot.");
@@ -209,16 +207,11 @@ public class CommandParser {
             }
         }
         for (Item item : room.getFloorItems()) {
-            if (item instanceof Chest chest) {
-                b.append("\n  ").append(chest.getName()).append(":");
-                if (chest.isEmpty()) {
-                    b.append(" (empty)");
-                }
-                for (Item child : chest.getContents()) {
-                    b.append("\n    - ").append(child.describe());
-                }
-            } else {
-                b.append("\n  On the floor: ").append(item.describe());
+            b.append("\n  On the floor: ").append(item.describe());
+
+            for (Iterator<Item> children = item.children();
+                 children.hasNext();) {
+                b.append("\n    - ").append(children.next().describe());
             }
         }
         b.append("\n  Exits: ").append(String.join(", ", room.getExits().keySet()));

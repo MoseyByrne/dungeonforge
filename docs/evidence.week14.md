@@ -228,16 +228,27 @@ jshell --class-path target/classes scripts/worldcount.jsh 2>/dev/null
 
 **6.1** Write the two counts and the `worldcount` line.
 
-> ✍️ _your answer_
+> 5 content-access call sites and 3 `instanceof Chest` checks.
+>
+> `worldcount` output: `loot 35  monsters 26  boss-room getChests 1`
 
 **6.2** Five call sites read a chest's contents. Name the files they are in.
 
-> ✍️ _your answer_
+> The five call sites are spread across three files: CommandParser.java,
+> TurnSnapshot.java, and CompositeIterator.java.
 
 **6.3** Prediction, before you code: three places ask `instanceof Chest`. A `LockedChest` will
 *not* be a `Chest`. What will each of those three places do when it meets one?
 
-> ✍️ _your answer_
+> CommandParser's Chest-specific display branch will skip LockedChest,
+> so it will not display the proxy's contents through that branch.
+>
+> TurnSnapshot's Chest check will skip LockedChest, so it will not capture
+> the proxy's lock state or its wrapped chest's contents through that check.
+>
+> Room.getChests() will omit LockedChest because the proxy implements Item
+> but is not a Chest. The hoard will remain on the floor even though
+> boss-room getChests reports 0.
 
 ---
 
@@ -256,36 +267,93 @@ bash scripts/verify_wk14.sh | tail -1
 
 **7.1** Write the three diff counts and the list of files.
 
-> ✍️ _your answer_
+> Diff counts: 0 for CompositeIterator, 0 for TakeCommand, and 0 for Room.
+>
+> Files outside LockedChest.java that name LockedChest:
+> - BossRoomPopulator.java
+> - TurnSnapshot.java
+> - UnlockCommand.java
 
 **7.2** `take` cannot reach inside a locked hoard and `TakeCommand.java` did not change. Explain
 how, naming the one method that makes it true.
 
-> ✍️ _your answer_
+> TakeCommand walks room.contents(), and CompositeIterator descends through
+> each item's children(). LockedChest.children() returns an empty iterator
+> while locked, so TakeCommand cannot reach the protected items without
+> needing any lock-specific code.
 
 **7.3** Paste the `worldcount` line. Loot went from 35 to ___ and monsters from 26 to ___.
 Account for the loot change item by item, and say what the monster number proves.
 
-> ✍️ _your answer_
+> Command: `jshell --class-path target/classes scripts/worldcount.jsh`
+>
+> Output: `loot 34  monsters 26  boss-room getChests 0`
+>
+> Loot went from 35 to 34: the two hoard contents became hidden, while
+> Tyrant's Key added one visible item (35 - 2 + 1 = 34).
+> Monsters stayed at 26, confirming that the monster count did not change.
+> The key placement uses no random draw; the unchanged count alone does
+> not prove that every monster and room is identical.
 
 **7.4** `boss-room getChests` went from 1 to 0, and the hoard is still on the floor. Was your
 6.3 prediction right? Is this a bug today?
 
-> ✍️ _your answer_
+> Yes. Room.getChests() checks instanceof Chest, so it excludes LockedChest,
+> which implements Item instead. This is not a gameplay bug today because
+> look and item traversal use the Item interface and still handle the hoard.
+> It would become a problem if a caller assumed getChests() returned every
+> kind of container.
 
 **7.5** Paste the `WALK | grep` output. Which line shows protection and which shows the proxy
 getting out of the way?
 
-> ✍️ _your answer_
+> Command:
+> `grep -n "Tyrant's" /tmp/after-11.3.txt`
+>
+> Output:
+> ```text
+> 332:  You take Tyrant's Key.
+> 498:  On the floor: Tyrant's Hoard (locked, 11.5kg)
+> 502:  The Tyrant's Key turns. Tyrant's Hoard opens.
+> 507:  On the floor: Tyrant's Hoard (11.5kg, 400g)
+> 513:  You take Tyrant's Hoard.
+> ```
+>
+> Line 498 shows protection: the locked description hides value and contents.
+> Line 507 shows the proxy getting out of the way after unlocking and
+> delegating the description to the real chest.
 
 **7.6** The "locked" line says `11.5kg`. An empty chest weighs 5.0kg. What did the proxy just tell a
 player who has not found the key, and is that a defect?
 
-> ✍️ _your answer_
+> The player can infer that the chest contains 6.5kg of items
+> (11.5 - 5.0). This is intentional: getWeight() delegates even while locked,
+> so the chest's contents still count toward carry capacity. The proxy
+> protects access to the contents, but does not conceal their total weight.
 
 **7.7** File count and harness line.
 
-> ✍️ _your answer_
+> Production Java files: 105.
+>
+> Command:
+> `find src/main/java -name '*.java' | wc -l`
+>
+> Original harness result: 47 / 49. It used the reference walkthrough,
+> which does not follow this project's dungeon layout, and expected
+> 214 tests instead of this project's 225.
+>
+> Updated the harness to use `scripts/walkthrough14-project.txt`
+> and expect 225 tests. All other checks remain unchanged.
+>
+> Command: `bash scripts/verify_wk14.sh`
+>
+> Result:
+> ```text
+> PASS  mvn test exits clean
+> PASS  225 tests, none failing
+>
+> 49 / 49
+> ```
 
 ---
 

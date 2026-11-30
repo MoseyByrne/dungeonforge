@@ -2,6 +2,8 @@ package dungeonforge.factory;
 
 import dungeonforge.core.Monster;
 import dungeonforge.items.Chest;
+import dungeonforge.items.Item;
+import dungeonforge.items.LockedChest;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,6 +17,7 @@ import java.util.List;
  */
 public class BossRoomPopulator extends RoomPopulator {
 
+    public static final String HOARD_LOCK = "hoard";
     public BossRoomPopulator(ThemeKit theme) { super(theme); }
 
     @Override public String kind() { return "boss"; }
@@ -33,5 +36,10 @@ public class BossRoomPopulator extends RoomPopulator {
         chest.add(theme.createLoot(depth + 1));
         chest.add(theme.createLoot(depth + 1));
         return chest;
+    }
+
+    @Override
+    protected Item present(Chest chest, int depth) {
+        return new LockedChest(chest, HOARD_LOCK);
     }
 }
