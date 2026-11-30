@@ -16,7 +16,8 @@ tested() { # did this test method run and pass?
 echo "== building and testing (this is the slow part) =="
 mvn -q test > /tmp/verify_wk14_mvn.log 2>&1; mvnrc=$?
 tests=$(grep -h "Tests run:" target/surefire-reports/*.txt 2>/dev/null | awk -F'[:,]' '{s+=$2; f+=$4+$6} END{print s+0" run, "f+0" failed"}')
-java -cp target/classes dungeonforge.Main < scripts/walkthrough14.txt > /tmp/verify_wk14_walk.txt 2>/dev/null
+# Use the route adapted to this project's dungeon layout.
+java -cp target/classes dungeonforge.Main < scripts/walkthrough14-project.txt > /tmp/verify_wk14_walk.txt 2>/dev/null
 ALL=$(allcode)
 
 echo "== US-10.4 =="
@@ -76,6 +77,7 @@ ok "US-11.3 AC10 exactly three other files name LockedChest"         "$(tested e
 
 echo "== the suite =="
 ok "mvn test exits clean"                                            "$mvnrc" 0
-ok "214 tests, none failing"                                         "$tests" "214 run, 0 failed"
+# This project retains 11 additional tests beyond the reference suite.
+ok "225 tests, none failing" "$tests" "225 run, 0 failed"
 echo
 echo "$pass / $total"

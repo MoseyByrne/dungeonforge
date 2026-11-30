@@ -193,14 +193,21 @@ class CommandTest {
 
     @Test
     void lootBecomesOneMacroHoldingSeveralCommands() {
-        Room room = findRoomWithLoot();
-        assumeRoom(room);
+        Room room = new Room("macro-test");
+
+        dungeonforge.items.Chest first =
+                new dungeonforge.items.Chest("First chest");
+        first.add(new dungeonforge.items.Chest("Nested chest"));
+
+        room.addItem(first);
+        room.addItem(new dungeonforge.items.Chest("Second chest"));
         ctx.setCurrentRoom(room);
-        room.getMonsters().clear();
 
         Command loot = parser.parse("loot", ctx);
+
         assertInstanceOf(MacroCommand.class, loot);
-        assertTrue(((MacroCommand) loot).size() >= 2);
+        assertEquals(2, ((MacroCommand) loot).size(),
+                "One command per top-level item; nested contents travel inside");
     }
 
     @Test
