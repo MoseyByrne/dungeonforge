@@ -1,4 +1,4 @@
-# Sprint 11 Plan — Week 14 — Pipeline and Proxy — SUPPLIED
+# Sprint 11 Plan — Week 14 — Pipeline and Proxy — Completed
 
 **Epics:** E14, Damage rules · E15, Guarded things · **Patterns:** Pipeline (the Chain of
 Responsibility family) and Proxy (Head First Ch. 11; Chain of Responsibility is in the appendix)
@@ -15,31 +15,37 @@ Responsibility family) and Proxy (Head First Ch. 11; Chain of Responsibility is 
 > What a monster's blow costs is decided in one list you can read from top to bottom, and the
 > boss's hoard is behind a lock that no command had to be taught about.
 
+**Planned dates:** November 28–December 4, 2026 (America/Los_Angeles).
+
+**Project calibration:** US-10.4 is 1 point under Lab14.pdf and the GitHub story,
+so this project committed and completed 10 points. The supplied plan used 2 points
+for that story. Reference test totals in the acceptance criteria below are retained;
+this project's actual totals are recorded in the sprint review.
+
 ## Capacity
 
 | Sprint | Committed | Completed |
 |---|---|---|
-| Sprint 7 (Wk 9) | 11 | ____ |
-| Sprint 8 (Wk 10) | 12 | ____ |
-| Sprint 9 (Wk 12) | 10 | ____ |
-| Sprint 10 (Wk 13) | 10 | ____ |
-| **Sprint 11 (Wk 14)** | **11** | ____ |
+| Sprint 7 (Wk 9) | 11 | 11 |
+| Sprint 8 (Wk 10) | 12 | 12 |
+| Sprint 9 (Wk 12) | 10 | 10 |
+| Sprint 10 (Wk 13) | 10 | 10 |
+| **Sprint 11 (Wk 14)** | **10** | **10** |
 
-**Eight sprints, eight empty Completed columns.** Two sprints are left after this one. Fill in
-Sprint 10 from your commit timestamps before you start; Part E asks for actual hours per story.
+Prior completed totals are carried forward from `docs/sprint-10-plan.md`.
+Working hours are recorded separately from story points in evidence §8.
 
 ## Committed stories
 
 | Issue | Story | Points |
 |---|---|---|
-| **US-10.4** | **Carried over from Sprint 10** — two things Sprint 10 left behind | **2** |
+| **US-10.4** | **Carried over from Sprint 10** — two things Sprint 10 left behind | **1** |
 | US-11.1 | One place decides what a blow is worth | 3 |
 | US-11.2 | Defense and armor finally count | 3 |
 | US-11.3 | The lock on the hoard | 3 |
 
-**Capacity:** ~10 points · **Committed:** 11 points (9 new + **2 carried over**). One over. The
-carry-over grew when a second Sprint 10 defect turned up; if you run short, US-11.3 is the story
-that moves to Sprint 12.
+**Capacity:** ~10 points · **Committed:** 10 points (9 new + 1 carried over).
+All four stories were completed; none moves to Sprint 12.
 
 ## Suggested order
 
@@ -59,7 +65,7 @@ that moves to Sprint 12.
 
 ---
 
-# US-10.4 — Two things Sprint 10 left behind · 2 pts · CARRIED OVER FROM SPRINT 10
+# US-10.4 — Two things Sprint 10 left behind · 1 pt · CARRIED OVER FROM SPRINT 10
 
 **As a** player, **I want** the game to notice when I reach a new level, **so that** the
 "Deep Delver" achievement that has been in the code since Week 5 can actually be earned.
@@ -222,8 +228,66 @@ criterion above asks you to fix it. US-11.2 owns it.
 
 ## Definition of Done for the sprint
 
-- `mvn test` → 214/214.
+- `mvn test` → 225 tests, 0 failures, 0 errors, 0 skipped for this project.
 - `bash scripts/verify_wk14.sh` → every line PASS.
 - `docs/evidence.week14.md` complete, every number with its command.
 - `docs/proxy-pipeline-clinic.md` complete.
 - One commit per story at least, each message starting with the story id.
+
+## Sprint review
+
+All four stories are merged and their issues are closed as completed.
+
+| Story | Points completed | Implementation commit | Merged PR | Tests after story |
+|---|---:|---|---|---:|
+| US-10.4 | 1 | `044147f` | [#108](https://github.com/MoseyByrne/dungeonforge/pull/108) | 199 |
+| US-11.1 | 3 | `2717795` | [#109](https://github.com/MoseyByrne/dungeonforge/pull/109) | 207 |
+| US-11.2 | 3 | `2dee30d` | [#110](https://github.com/MoseyByrne/dungeonforge/pull/110) | 215 |
+| US-11.3 | 3 | `8cae1ce` | [#111](https://github.com/MoseyByrne/dungeonforge/pull/111) | 225 |
+
+The test totals above come from the recorded `mvn test` runs for each story.
+The final `mvn test` run after restoring the clinic experiments reported
+225 tests, 0 failures, 0 errors, and 0 skipped.
+`bash scripts/verify_wk14.sh` reported `49 / 49` after adapting its route
+to `scripts/walkthrough14-project.txt` and its expected total to this
+project's retained test suite. The original harness reported 47/49;
+the two differences were the route and the reference test count.
+
+The sprint goal was met: monster damage is resolved through an ordered pipeline,
+defense includes worn armor, and the hoard's contents are protected through
+`LockedChest.children()`. The US-11.2 comparison against `2717795` showed no
+changes to `Combat.java`; the US-11.3 comparison against `2dee30d` showed no
+changes to `CompositeIterator.java`, `TakeCommand.java`, or `Room.java`.
+Commands and measured output are recorded in evidence §§5 and 7.
+
+US-10.4 added level-entry publication. Carry-capacity refusal and the unused
+GameWorld method cleanup were already correct in this project's starter.
+`DELVE_SURVIVED` remains deferred to Week 15's win condition, as specified.
+
+The clinic experiments were reverted, and `git status --short src` printed
+nothing. Evidence, clinic answers, and the Week 14 UML were merged in
+[PR #112](https://github.com/MoseyByrne/dungeonforge/pull/112).
+
+### Actual working hours
+
+These are the values recorded by the author in evidence §8.3, not elapsed
+time calculated from commit timestamps.
+
+| Story | Hours |
+|---|---:|
+| US-10.4 | 1.5 |
+| US-11.1 | 4 |
+| US-11.2 | 3.5 |
+| US-11.3 | 2 |
+| Total | 11 |
+
+## Retrospective
+
+- **Worked well:** Capturing the before transcript made the pipeline refactor
+  checkable. The proxy reused the Item interface, and undo restored lock state
+  without exposing the real chest.
+- **Needs improvement:** The supplied walkthrough did not match this project's
+  generated route, and the reference harness expected fewer tests. The loot
+  macro test also needed a fixture matching top-level pickup behavior.
+- **Sprint 12 action:** Check test fixtures and walkthrough assumptions against
+  this project before implementation, and record active working time per story.
