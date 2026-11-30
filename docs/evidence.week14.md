@@ -362,22 +362,28 @@ player who has not found the key, and is that a defect?
 **8.1 Pipeline.** One thing it bought, with a number from §5. One thing it cost, with a number
 from §4.
 
-> ✍️ _your answer_
+> The pipeline let me add defense with one new class, one registration line,
+> and zero changes to Combat. Its upfront cost was six new files for a
+> refactor that initially left gameplay unchanged.
 
 **8.2 Proxy.** One thing it bought, with a number from §7. One thing it cost, with a number
 from §7.
 
-> ✍️ _your answer_
+> The proxy protected the hoard without changing CompositeIterator,
+> TakeCommand, or Room: all three diff counts were 0. Its cost was additional
+> integration knowledge in three other files: BossRoomPopulator,
+> TurnSnapshot, and UnlockCommand.
 
 **8.3** Hours per story, actual:
 
 | Story | Points | Hours |
-|---|---|---|
-| US-10.4 | 1 | |
-| US-11.1 | 3 | |
-| US-11.2 | 3 | |
-| US-11.3 | 3 | |
+|---|---|-------|
+| US-10.4 | 1 | 1.5   |
+| US-11.1 | 3 | 4     |
+| US-11.2 | 3 | 3.5   |
+| US-11.3 | 3 | 2     |
 
 **8.4 Retro line.** One sentence: what will you do differently in Sprint 12?
 
-> ✍️ _your answer_
+> In Sprint 12, I will check test fixtures and walkthrough assumptions against
+> my project before implementation, and record active working time per story.
