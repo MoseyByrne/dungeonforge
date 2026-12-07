@@ -96,7 +96,19 @@ old test wrong, or was it right about a different program?
 
 **2.5** After US-12.2, run the three commands again.
 
-> ✍️ _your answer_
+```bash
+printf 'look\nstatus\nquit\n' |
+  java -cp target/classes dungeonforge.Main 2>/dev/null |
+  grep -c '] >'
+# 3
+
+jshell --class-path target/classes scripts/dice.jsh 2>/dev/null
+# crypt_warden attack 10
+# hoarfrost_elk attack 6
+
+jshell --class-path target/classes scripts/meter.jsh 2>/dev/null
+# warnings 2
+```
 
 ---
 
