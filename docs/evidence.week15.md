@@ -15,7 +15,13 @@ WALK() { java -cp target/classes dungeonforge.Main < scripts/walkthrough15.txt 2
 ## 0. Part 0 — does JavaFX work on your machine? (starter)
 
 ```bash
+mvn clean test
+# Tests run: 225, Failures: 0, Errors: 0, Skipped: 0
+# BUILD SUCCESS
+
 mvn javafx:run
+# Environment-check window opened successfully (confirmed December 6, 2026).
+# BUILD SUCCESS after closing the window.
 ```
 
 **0.1** Copy the second line of the window.
