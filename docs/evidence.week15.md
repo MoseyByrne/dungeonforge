@@ -74,21 +74,25 @@ J meter.jsh
 
 **2.1** Write the compass line, then the three results.
 
-> ✍️ _your answer_
+>doors 3024   wrong-way-back 0   levels 200   undrawable 0
+3
+crypt_warden attack 9
+hoarfrost_elk attack 5
+warnings 1
 
 **2.2** Three commands went in and the console showed `0` prompts. `Main` calls `session.prompt()`
 on every pass. Where does the prompt go?
 
-> ✍️ _your answer_
+>My version already prints all three prompts using System.out.print(session.prompt()). The worksheet describes a version that calls session.prompt() but discards the returned string.
 
 **2.3** `crypt_warden` is `2d6+3`. What is the true average, and where did the missing point go?
 
-> ✍️ _your answer_
+>The true average of 2d6+3 is 10. Integer division rounds each die’s average down to 3 before multiplying, producing 2 × 3 + 3 = 9 instead of 2 × 7 / 2 + 3 = 10.
 
 **2.4** Week 12's test asserts that the warden's attack is 9. After US-12.2 it asserts 10. Was the
 old test wrong, or was it right about a different program?
 
-> ✍️ _your answer_
+>The old test accurately described the implementation’s behavior, but its expected value preserved the rounding bug rather than the intended dice average.
 
 **2.5** After US-12.2, run the three commands again.
 
