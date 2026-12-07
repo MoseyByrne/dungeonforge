@@ -53,10 +53,10 @@ public class CaveGenerator extends LevelGenerator {
 
         for (int attempt = 0; attempt < 60 && added < wanted; attempt++) {
             Room a = rooms.get(rng().nextInt(rooms.size()));
-            Room b = rooms.get(rng().nextInt(rooms.size()));
             String direction = DIRECTIONS[rng().nextInt(DIRECTIONS.length)];
 
-            if (tryConnect(a, direction, b)) {
+            Room b = roomAt(a.getX() + dx(direction), a.getY() + dy(direction));
+            if (b != null && tryConnect(a, direction, b)) {
                 added++;
             }
         }
