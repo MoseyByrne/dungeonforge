@@ -16,6 +16,9 @@ public class Room {
 
     private final String id;
     private String flavor;
+    private int x;
+    private int y;
+    private boolean placed;
     private final List<Monster> monsters = new ArrayList<>();
     private final List<Item> floorItems = new ArrayList<>();
 
@@ -25,6 +28,16 @@ public class Room {
     public Room(String id) {
         this.id = id;
         this.flavor = "";
+    }
+
+    public int getX() { return x; }
+    public int getY() { return y; }
+    public boolean isPlaced() { return placed; }
+
+    public void placeAt(int x, int y) {
+        this.x = x;
+        this.y = y;
+        this.placed = true;
     }
 
     public String getId()               { return id; }
