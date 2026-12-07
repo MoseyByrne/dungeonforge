@@ -26,12 +26,12 @@ mvn javafx:run
 
 **0.1** Copy the second line of the window.
 
-> ✍️ _your answer_
+> `JavaFX 21.0.5+1 on Java 26.0.2.1`
 
 **0.2** JavaFX is not part of the JDK. Which two lines of `pom.xml` bring it in, and why does the
 same `pom.xml` work on Windows, macOS and Linux?
 
-> ✍️ _your answer_
+> The two dependency declarations are `<artifactId>javafx-controls</artifactId>` and `<artifactId>javafx-fxml</artifactId>`, both under `org.openjfx`. Maven resolves the platform-specific JavaFX libraries for the operating system; this Windows run downloaded the `-win.jar` artifacts.
 
 ---
 
@@ -44,22 +44,22 @@ grep -n '"ease"' src/main/java/dungeonforge/generate/LevelGenerator.java
 
 **1.1** Write the four numbers and the line number.
 
-> ✍️ _your answer_
+> Measured with `J compass.jsh`: `doors 3094   wrong-way-back 0   levels 200   undrawable 100`. The `grep -n '"ease"'` command printed nothing, so there is no matching line number in this project.
 
 **1.2** 380 doors lead back the wrong way. Using the line you found, say which direction they
 lead back, and what a player feels.
 
-> ✍️ _your answer_
+> The worksheet's 380 wrong-way doors do not apply to this project: the measured count is 0, and `opposite()` already maps east to west and west to east. A misspelled reverse exit such as `ease` would leave the expected east exit unavailable when the player tried to return.
 
 **1.3** Week 10 has a test called `everyDoorLeadsBothWays`. It passes on this tree. Read it and say
 in one sentence why it cannot catch this bug.
 
-> ✍️ _your answer_
+> `everyDoorLeadsBothWays` checks `containsValue(from)`, so it proves that some exit returns to the original room without checking whether that exit has the correct opposite direction.
 
 **1.4** 149 of 200 levels are "undrawable": no flat grid puts every room on its own square with
 every door one step in its direction. Which shape is undrawable even with the typo fixed, and why?
 
-> ✍️ _your answer_
+> The ring is undrawable even with correct reverse directions because `RingGenerator.connectRooms()` connects every room north to the next and the last north back to the first; repeated northward steps cannot return to the starting square on a flat grid. This project's measured total is 100 undrawable levels out of 200, rather than the worksheet's 149.
 
 ---
 
