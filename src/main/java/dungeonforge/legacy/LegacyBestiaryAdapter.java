@@ -59,7 +59,7 @@ public class LegacyBestiaryAdapter implements MonsterSource {
         return List.copyOf(notes);
     }
 
-    private int parseInt(String value, int fallback) {
+    private static int parseInt(String value, int fallback) {
         try {
             return Integer.parseInt(value.trim());
         } catch (NumberFormatException e) {
@@ -67,25 +67,25 @@ public class LegacyBestiaryAdapter implements MonsterSource {
         }
     }
 
-    private int attackFrom(String damage) {
-        String value = damage.trim().toLowerCase(Locale.ROOT);
+    public static int attackFrom(String damage) {
+        String value = damage.replace(" ", "").toLowerCase(Locale.ROOT);
         int d = value.indexOf('d');
 
         if (d < 0) {
             return Math.max(1, parseInt(value, 3));
         }
 
-        int plus = value.indexOf('+', d);
+        int sign = Math.max(value.indexOf('+', d), value.indexOf('-', d));
         int count = parseInt(value.substring(0, d), 1);
         int sides = parseInt(
-                plus < 0
+                sign < 0
                         ? value.substring(d + 1)
-                        : value.substring(d + 1, plus),
+                        : value.substring(d + 1, sign),
                 6
         );
-        int bonus = plus < 0 ? 0 : parseInt(value.substring(plus + 1), 0);
+        int bonus = sign < 0 ? 0 : parseInt(value.substring(sign), 0);
 
-        return Math.max(1, count * ((sides + 1) / 2) + bonus);
+        return Math.max(1, count * (sides + 1) / 2 + bonus);
     }
 
     private String themeFrom(String zone) {

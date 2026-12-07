@@ -60,10 +60,6 @@ public class Chest implements Item {
         return contents.iterator();
     }
 
-    public int totalValue() {
-        return getValue();
-    }
-
     public int directCount() {
         return contents.size();
     }

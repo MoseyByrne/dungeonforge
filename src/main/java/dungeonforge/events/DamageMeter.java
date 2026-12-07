@@ -17,13 +17,17 @@ public class DamageMeter implements GameEventListener {
 
     @Override
     public void onEvent(GameEvent event) {
-        if (haveWarned) return;
         if (event.getType() != EventType.DAMAGE_TAKEN) return;
 
         int threshold = (int) Math.round(
                 thresholdFraction * player.getMaxHp());
 
-        if (player.getHp() <= threshold) {
+        if (player.getHp() > threshold) {
+            haveWarned = false;
+            return;
+        }
+
+        if (!haveWarned) {
             haveWarned = true;
             bus.message(String.format(
                     "~~~ DANGER %s ROBINSON: You're dangerously close to death!!!\n"
