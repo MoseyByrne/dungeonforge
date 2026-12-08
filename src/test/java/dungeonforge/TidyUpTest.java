@@ -1,5 +1,10 @@
 package dungeonforge;
 
+import dungeonforge.items.LockedChest;
+import dungeonforge.items.Treasure;
+import dungeonforge.items.Key;
+import dungeonforge.factory.BossRoomPopulator;
+import dungeonforge.states.GameOverState;
 import dungeonforge.core.Player;
 import dungeonforge.events.DamageMeter;
 import dungeonforge.events.EventBus;
@@ -233,6 +238,157 @@ public class TidyUpTest {
         for (java.lang.reflect.Method m : Chest.class.getDeclaredMethods()) {
             assertNotEquals("totalValue", m.getName(), "getValue() has done this job since Week 13");
         }
+    }
+
+    // ===================== US-12.3 : the delve can be won =====================
+
+    private static LockedChest lockedChest(String lock) {
+        Chest chest = new Chest("Test Hoard");
+        chest.add(new Treasure("Crown", 1.0, 300));
+        chest.add(new Treasure("Gem", 0.2, 90));
+        return new LockedChest(chest, lock);
+    }
+
+    private static GameSession victorySession() {
+        GameSession s = GameSession.start("Tester");
+        s.getContext().getCurrentRoom().getMonsters().clear();
+        s.getContext().getCurrentRoom().getFloorItems().clear();
+        s.getContext().syncState();
+        return s;
+    }
+
+    private static String hoardLock() {
+        return BossRoomPopulator.HOARD_LOCK;
+    }
+
+    @Test
+    void openingTheHoardWinsAndPaysOutWhatIsInIt() {
+        GameSession s = victorySession();
+        var chest = lockedChest(hoardLock());
+        s.getContext().getCurrentRoom().addItem(chest);
+        s.getPlayer().addItem(new Key("Key", hoardLock()));
+        s.getPlayer().setGold(17);
+        List<GameEvent> events = new ArrayList<>();
+        s.getBus().subscribe(e -> { if (e.getType() == EventType.DELVE_SURVIVED) events.add(e); });
+        s.runLine("unlock");
+        assertFalse(chest.isLocked());
+        assertTrue(s.getContext().isWon());
+        assertEquals(407, s.getPlayer().getGold());
+        assertEquals(1, events.size());
+        assertEquals(407, events.get(0).getInt("gold"));
+        assertInstanceOf(GameOverState.class, s.getContext().getState());
+        assertTrue(s.transcript().stream().anyMatch(line -> line.contains("ACHIEVEMENT: Survivor")));
+        assertTrue(s.transcript().contains("You climb back into daylight."));
+    }
+
+    @Test
+    void openingAnyOtherLockDoesNotWin() {
+        GameSession s = victorySession();
+        var chest = lockedChest("ordinary");
+        s.getContext().getCurrentRoom().addItem(chest);
+        s.getPlayer().addItem(new Key("Key", "ordinary"));
+        s.runLine("unlock");
+        assertFalse(chest.isLocked());
+        assertFalse(s.getContext().isWon());
+        assertEquals(0, s.getPlayer().getGold());
+        assertFalse(s.getContext().getState().isTerminal());
+    }
+
+    @Test
+    void aHoardPickedUpStillLockedCanBeOpenedFromThePack() {
+        GameSession s = victorySession();
+        var chest = lockedChest(hoardLock());
+        s.getContext().getCurrentRoom().addItem(chest);
+        s.getPlayer().addItem(new Key("Key", hoardLock()));
+        s.runLine("take test hoard");
+        assertTrue(s.getPlayer().getInventory().contains(chest));
+        assertTrue(chest.isLocked());
+        s.runLine("unlock test hoard");
+        assertFalse(chest.isLocked());
+        assertTrue(s.getContext().isWon());
+        assertEquals(390, s.getPlayer().getGold());
+    }
+
+    @Test
+    void unlockSearchesTheFloorBeforeThePack() {
+        GameSession s = victorySession();
+        var floor = lockedChest("ordinary");
+        var pack = lockedChest(hoardLock());
+        s.getContext().getCurrentRoom().addItem(floor);
+        s.getPlayer().addItem(pack);
+        s.getPlayer().addItem(new Key("Other Key", "ordinary"));
+        s.getPlayer().addItem(new Key("Hoard Key", hoardLock()));
+        s.runLine("unlock test hoard");
+        assertFalse(floor.isLocked());
+        assertTrue(pack.isLocked());
+        assertFalse(s.getContext().isWon());
+    }
+
+    @Test
+    void claimingVictoryTwiceOnlyPaysAndPublishesOnce() {
+        GameSession s = victorySession();
+        List<GameEvent> events = new ArrayList<>();
+        s.getBus().subscribe(e -> { if (e.getType() == EventType.DELVE_SURVIVED) events.add(e); });
+        s.getContext().claimVictory(50);
+        s.getContext().claimVictory(70);
+        assertEquals(50, s.getPlayer().getGold());
+        assertEquals(1, events.size());
+    }
+
+    @Test
+    void deadOrAlreadyFinishedPlayersCannotClaimVictory() {
+        for (boolean dead : List.of(true, false)) {
+            GameSession s = victorySession();
+            List<GameEvent> events = new ArrayList<>();
+            s.getBus().subscribe(e -> { if (e.getType() == EventType.DELVE_SURVIVED) events.add(e); });
+            if (dead) s.getPlayer().setHp(0); // Also guard death before syncState runs.
+            else s.runLine("quit");
+            s.getContext().claimVictory(390);
+            assertFalse(s.getContext().isWon());
+            assertEquals(0, s.getPlayer().getGold());
+            assertTrue(events.isEmpty());
+        }
+    }
+
+    @Test
+    void deadQuitAndWonAreThreeDifferentEndings() {
+        GameSession dead = victorySession();
+        dead.getPlayer().setHp(0);
+        dead.getContext().syncState();
+        GameSession quit = victorySession();
+        quit.runLine("quit");
+        GameSession won = victorySession();
+        won.getContext().claimVictory(390);
+        assertTrue(String.join("\n", dead.transcript()).contains("=== YOU DIED ==="));
+        assertTrue(String.join("\n", quit.transcript()).contains("=== YOU leave the dungeon behind ==="));
+        assertTrue(String.join("\n", won.transcript()).contains("=== VICTORY ==="));
+        assertFalse(String.join("\n", dead.transcript()).contains("VICTORY"));
+        assertFalse(String.join("\n", quit.transcript()).contains("VICTORY"));
+    }
+
+    @Test
+    void afterVictoryTheGameDoesNotGoOnAndCannotBeUndone() {
+        GameSession s = victorySession();
+        var chest = lockedChest(hoardLock());
+        Room room = s.getContext().getCurrentRoom();
+        room.addItem(chest);
+        s.getPlayer().addItem(new Key("Key", hoardLock()));
+        s.runLine("unlock");
+        int hp = s.getPlayer().getHp();
+        int history = s.getHistory().depth();
+        int lines = s.transcript().size();
+        s.runLine("north");
+        s.runLine("undo");
+        s.runLine("use hourglass");
+        assertSame(room, s.getContext().getCurrentRoom());
+        assertEquals(hp, s.getPlayer().getHp());
+        assertEquals(390, s.getPlayer().getGold());
+        assertEquals(history, s.getHistory().depth());
+        assertFalse(chest.isLocked());
+        assertTrue(s.getContext().isWon());
+        assertTrue(s.getContext().getState().isTerminal());
+        assertEquals(3, s.transcript().subList(lines, s.transcript().size()).stream()
+                .filter(line -> line.contains("You cannot do that in Game Over mode")).count());
     }
 
 }

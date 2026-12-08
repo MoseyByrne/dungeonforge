@@ -1,10 +1,13 @@
 package dungeonforge.commands;
 
+import dungeonforge.factory.BossRoomPopulator;
 import dungeonforge.items.Item;
 import dungeonforge.items.Key;
 import dungeonforge.items.LockedChest;
 
-/** Unlocks a matching chest on the floor using a carried key. */
+import java.util.List;
+
+/** Unlocks a matching chest on the floor or in the pack using a carried key. */
 public class UnlockCommand extends AbstractCommand {
 
     public UnlockCommand(GameContext ctx, String args) {
@@ -13,16 +16,8 @@ public class UnlockCommand extends AbstractCommand {
 
     @Override
     protected boolean doExecute() {
-        LockedChest target = null;
-
-        for (Item item : room().getFloorItems()) {
-            if (item instanceof LockedChest chest
-                    && chest.isLocked()
-                    && matches(chest)) {
-                target = chest;
-                break;
-            }
-        }
+        LockedChest target = findLockedChest(room().getFloorItems());
+        if (target == null) target = findLockedChest(player().getInventory());
 
         if (target == null) {
             bus().message("There is nothing locked here.");
@@ -33,6 +28,9 @@ public class UnlockCommand extends AbstractCommand {
             if (item instanceof Key key && target.unlock(key)) {
                 bus().message("The " + key.getName() + " turns. "
                         + target.getName() + " opens.");
+                if (BossRoomPopulator.HOARD_LOCK.equals(key.opens())) {
+                    ctx.claimVictory(target.getValue());
+                }
                 return true;
             }
         }
@@ -40,6 +38,15 @@ public class UnlockCommand extends AbstractCommand {
         bus().message("You have no key that fits the "
                 + target.getName() + ".");
         return false;
+    }
+
+    private LockedChest findLockedChest(List<Item> items) {
+        for (Item item : items) {
+            if (item instanceof LockedChest chest && chest.isLocked() && matches(chest)) {
+                return chest;
+            }
+        }
+        return null;
     }
 
     private boolean matches(Item item) {
