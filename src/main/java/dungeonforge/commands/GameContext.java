@@ -5,6 +5,8 @@ import dungeonforge.core.GameWorld;
 import dungeonforge.core.Player;
 import dungeonforge.core.Room;
 import dungeonforge.events.EventBus;
+import dungeonforge.events.EventType;
+import dungeonforge.events.GameEvent;
 import dungeonforge.states.*;
 
 import java.util.List;
@@ -28,6 +30,7 @@ public class GameContext {
 
     private Room currentRoom;
     private boolean running = true;
+    private boolean won;
 
     private GameState state = new ExploringState();
 
@@ -46,6 +49,16 @@ public class GameContext {
         state.onExit(this);
         state = next;
         next.onEnter(this);
+    }
+
+    public boolean isWon() { return won; }
+
+    public void claimVictory(int treasure) {
+        if (won || state.isTerminal() || !player.isAlive()) return;
+        won = true;
+        player.addGold(treasure);
+        bus.publish(GameEvent.of(EventType.DELVE_SURVIVED, "gold", player.getGold()));
+        transitionTo(new GameOverState());
     }
 
     public void syncState() {

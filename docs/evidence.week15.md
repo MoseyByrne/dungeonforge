@@ -123,16 +123,36 @@ WALK | tail -6
 
 **3.1** Write the two numbers and paste the tail.
 
-> ✍️ _your answer_
+> Measured before US-12.3: publisher count `0`; VICTORY count `0`.
+
+```text
+[Exploring | HP 39/80] >
+  You lay down your pack.
+  === YOU leave the dungeon behind === 'quests' for your record, or 'quit'.
+
+  Delver  HP 39/80  ATK 15  DEF 9  Gold 894  XP 447  Carry 19.6/60.0kg  wielding Notched Shortsword [dmg 5] (2.5kg, 25g)  wearing Scorched Plate
+  Actions this session: 108   |   undo stack depth: 25
+```
 
 **3.2** After US-12.3, the same three commands.
 
-> ✍️ _your answer_
+> Measured after US-12.3: publisher count `1`; VICTORY count `1`.
+
+```text
+
+[Game Over | HP 39/80] >
+  You lay down your pack.
+
+  Delver  HP 39/80  ATK 15  DEF 9  Gold 1114  XP 447  Carry 19.6/60.0kg  wielding Notched Shortsword [dmg 5] (2.5kg, 25g)  wearing Scorched Plate
+  Actions this session: 108   |   undo stack depth: 25
+```
 
 **3.3** `AchievementSystem` and `CombatLog` both handle `DELVE_SURVIVED`, and neither changed in
 US-12.3. What does that tell you about the Observer pattern you built in Week 5?
 
-> ✍️ _your answer_
+> The new victory publisher activates both existing observers without changing either one. The model publishes what happened; each observer independently decides how to respond, so the Survivor achievement and daylight message work through the existing event bus.
+
+Validation: `mvn test` — **246 tests, 0 failures, 0 errors, 0 skipped** (238 existing plus eight US-12.3 tests). This project's suite is larger than the starter's expected 235. `WALK` wins once on the default seed, adds the hoard's 220 gold (894 → 1114), and awards Survivor. The eight new tests cover floor and pack unlocking, floor precedence, ordinary locks, one-time payout/event publication, dead/finished guards, all three ending messages, and blocked movement/undo/hourglass after victory.
 
 ---
 
@@ -265,7 +285,7 @@ or §4.
 |---|---|---|
 | US-12.1 | 3 | |
 | US-12.2 | 2 | |
-| US-12.3 | 2 | |
+| US-12.3 | 2 | Victory payout/event/state, floor-before-pack unlock, eight tests; 246/246 pass. |
 | US-12.4 | 3 | |
 | US-12.5 | 3 | |
 | US-12.6 | 3 | |
