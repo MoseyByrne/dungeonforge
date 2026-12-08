@@ -96,6 +96,7 @@ public final class GameSession {
         command.execute();
         history.push(command);
         ctx.syncState();
+        bus.publish(GameEvent.of(EventType.TURN_ENDED, "line", line));
     }
 
     public Player getPlayer() {

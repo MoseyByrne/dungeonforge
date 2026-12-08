@@ -165,31 +165,33 @@ WALK | md5sum
 
 **4.1** Write both.
 
-> ✍️ _your answer_
+> Before US-12.4, measured on US-12.3 commit `b946d00`: `J transcript.jsh` printed `transcript lines 286   repeated-in-a-row 11`. `WALK | md5sum` printed `e4a2d18546e39547cfe1a5dd233f39a2`.
 
 **4.2** 51 lines repeat the line before them. Open `GameSession.TranscriptRecorder` and name the
 missing line. Which events trigger it?
 
-> ✍️ _your answer_
+> This project's recorder already calls `formatter.clear()` after each event; the starter's missing-line defect and count of 51 do not apply. Without that clear, an event that formats no line (such as `XP_GAINED`, `GOLD_GAINED`, or the new `TURN_ENDED`) could append the formatter's previous line again. The new regression test confirms that these silent events add nothing.
 
 **4.3** After US-12.4, the same two commands.
 
-> ✍️ _your answer_
+> `J transcript.jsh`: `transcript lines 286   repeated-in-a-row 11`. `WALK | md5sum`: `e4a2d18546e39547cfe1a5dd233f39a2`. A direct `cmp` of before/after console output also exits 0: byte-identical.
 
 **4.4** One repeat is left. Find it and say whether it is a bug.
 
-> ✍️ _your answer_
+> This project has 11 adjacent repeats, not one. Ten are repeated movement messages (`You go west/east/south/north.`); the other is `Frost Wight is now hunting.` at transcript line 166. These are messages from separate game events, not stale formatter output. Identical text alone is not a reason to delete a transcript line.
 
 **4.5** The transcript lost 50 lines and the console printed the same bytes. Why did the console
 never have the bug?
 
-> ✍️ _your answer_
+> No lines were lost in this project because both the console printer and transcript recorder already clear their formatter after each event. The console never retains an old line for a later silent event to reprint. `TURN_ENDED` uses CombatLog's existing silent default case, so it changes neither output.
 
 **4.6** `GameViewModel` refreshes on `TURN_ENDED` and on nothing else, even though a fight
 publishes a dozen events. Give the reason in terms of what a refresh in the middle of a turn
 would show.
 
-> ✍️ _your answer_
+> A mid-turn refresh could mix old and new state: damage might have changed HP while monster responses, rewards, undo restoration, or the game-state transition are still pending. `TURN_ENDED` is published after `syncState()`, so each command produces one consistent final-state refresh, including refused commands and commands whose changes have no individual event. `watch(session)` performs the initial pull; later refreshes happen only at the turn boundary.
+
+Validation: `mvn test` — **268 tests, 0 failures, 0 errors, 0 skipped** (246 existing plus the 22 supplied US-12.4 tests). Only the US-12.4 section of `MvcTest.java` is included; later-story tests remain deferred. Added `GameViewModel`, immutable `MapSnapshot`/`PackNode`, and the end-of-turn event. No game rules or widgets changed.
 
 ---
 
@@ -286,7 +288,7 @@ or §4.
 | US-12.1 | 3 | |
 | US-12.2 | 2 | |
 | US-12.3 | 2 | Victory payout/event/state, floor-before-pack unlock, eight tests; 246/246 pass. |
-| US-12.4 | 3 | |
+| US-12.4 | 3 | Observable model and immutable snapshots; 22 new tests, 268/268 pass; console bytes unchanged. |
 | US-12.5 | 3 | |
 | US-12.6 | 3 | |
 
