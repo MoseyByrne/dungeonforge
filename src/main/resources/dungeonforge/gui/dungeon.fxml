@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.canvas.Canvas?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="dungeonforge.gui.DungeonView" fx:id="root">
+    <top>
+        <VBox fx:id="header" spacing="6" styleClass="header">
+            <HBox spacing="16">
+                <Label fx:id="titleLabel" styleClass="title"/>
+                <Label fx:id="modeLabel" styleClass="mode"/>
+            </HBox>
+            <Label fx:id="locationLabel"/>
+            <ProgressBar fx:id="healthBar" maxWidth="Infinity"/>
+            <Label fx:id="statsLabel"/>
+            <Label fx:id="gearLabel" wrapText="true"/>
+        </VBox>
+    </top>
+    <center>
+        <VBox fx:id="mapColumn" spacing="8" styleClass="map-column">
+            <Pane fx:id="mapHolder" VBox.vgrow="ALWAYS" minWidth="0" minHeight="0">
+                <children><Canvas fx:id="mapCanvas" focusTraversable="true"/></children>
+            </Pane>
+            <Label fx:id="keyHelp" wrapText="true" text="Arrows / WASD: move · Space: attack · X / PgDn: descend&#10;L: look · T: take · U: undo · Q: quests · Esc: leave command box&#10;@: you · ?: unseen · !: monster · &gt;: stairs · $: loot · Gold outline: clickable door"/>
+        </VBox>
+    </center>
+    <right>
+        <VBox fx:id="sidePanel" spacing="8" prefWidth="340" minWidth="280" styleClass="side-panel">
+            <Label text="Adventure log" styleClass="section-title"/>
+            <ListView fx:id="logList" VBox.vgrow="ALWAYS" prefHeight="280"/>
+            <Label text="Your pack" styleClass="section-title"/>
+            <TreeView fx:id="packTree" prefHeight="180"/>
+        </VBox>
+    </right>
+    <bottom>
+        <VBox fx:id="footer" spacing="10" styleClass="footer">
+            <FlowPane fx:id="actions" hgap="6" vgap="6"/>
+            <HBox fx:id="commandRow" spacing="8">
+                <TextField fx:id="commandBox" HBox.hgrow="ALWAYS" promptText="Command (for example: equip iron sword)" onAction="#submitCommand"/>
+                <Button fx:id="sendButton" text="Send" onAction="#submitCommand"/>
+            </HBox>
+        </VBox>
+    </bottom>
+</BorderPane>

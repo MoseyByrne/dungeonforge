@@ -1,0 +1,13 @@
+.root { -fx-font-family: "Segoe UI"; -fx-font-size: 13px; -fx-base: #273440; -fx-background: #18232e; -fx-control-inner-background: #111922; }
+.label { -fx-text-fill: #e4edf5; }
+.header, .footer { -fx-padding: 16; -fx-background-color: #202d39; }
+.title { -fx-font-size: 23px; -fx-font-weight: bold; }
+.mode { -fx-text-fill: #e8bf65; -fx-padding: 8 0 0 0; }
+.section-title { -fx-font-weight: bold; }
+.map-column { -fx-padding: 12; }
+.side-panel { -fx-padding: 12 12 12 0; }
+.progress-bar { -fx-accent: #71be97; }
+.button { -fx-cursor: hand; -fx-padding: 7 12; }
+.list-cell, .tree-cell { -fx-text-fill: #e4edf5; }
+
+.text-field { -fx-text-fill: #e4edf5; -fx-prompt-text-fill: #9aaebf; }

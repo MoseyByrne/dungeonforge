@@ -207,23 +207,25 @@ mvn javafx:run
 
 **5.1** Write the three numbers.
 
-> ✍️ _your answer_
+> `0`, `0`, `0`: neither view class reaches into the game model, and no non-GUI production class imports JavaFX.
 
 **5.2** Play `walkthrough15.txt` in the window: arrows/WASD and Space where you can, a click on a
 gold square at least once, typing only where you must. Count each.
 
-> ✍️ _your answer_
+> Pending the interactive window check on Windows. Run `mvn javafx:run`, follow `scripts/walkthrough15.txt`, and record the actual keyboard, gold-door click, and typed-command counts. Also check resizing, health/log/pack/action updates, typing without triggering shortcuts, and Esc returning focus to the map.
 
 **5.3** Two classes could be called "the controller" this week. Name both, and say which one MVC
 means.
 
-> ✍️ _your answer_
+> `DungeonView` is the FXML controller: it wires widgets, bindings, and input events. `PlayController` is the MVC controller: it translates input into commands for the shared game session. The FXML name describes a JavaFX wiring role; MVC means the input-to-model role.
 
 **5.4** The pack panel is a `TreeView`, and `PackNode` builds it with one recursive method that
 never asks what kind of item it is holding. Which Week 13 method makes that possible, and what does
 a locked chest show?
 
-> ✍️ _your answer_
+> `Item.children()` returns the iterator used recursively for every item. Leaves return an empty iterator; containers expose their children. A locked chest returns an empty iterator, so the tree shows its locked label with no contents until it is unlocked.
+
+Validation: `mvn clean test` — **283 tests, 0 failures, 0 errors, 0 skipped** (268 existing plus the 15 supplied US-12.5 tests). A separate headless JavaFX smoke check loaded the real FXML/CSS, checked health/pack bindings, keyboard dispatch, typing isolation, Esc, Send and resizing, and drove the walkthrough through the actual view to victory using keyboard events, a mouse click and text submissions. This automated check is separate from the pending Windows play-through in §5.2. No production code outside `gui` changed.
 
 ---
 
@@ -287,8 +289,8 @@ or §4.
 |---|---|---|
 | US-12.1 | 3 | |
 | US-12.2 | 2 | |
-| US-12.3 | 2 | Victory payout/event/state, floor-before-pack unlock, eight tests; 246/246 pass. |
-| US-12.4 | 3 | Observable model and immutable snapshots; 22 new tests, 268/268 pass; console bytes unchanged. |
+| US-12.3 | 2 | |
+| US-12.4 | 3 | |
 | US-12.5 | 3 | |
 | US-12.6 | 3 | |
 
