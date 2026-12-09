@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /** Translates input into the same words the console uses. */
-public final class PlayController {
+public final class PlayController implements GameController {
     private static final Map<KeyCode, String> KEYS = Map.ofEntries(
             Map.entry(KeyCode.UP, "north"), Map.entry(KeyCode.W, "north"),
             Map.entry(KeyCode.DOWN, "south"), Map.entry(KeyCode.S, "south"),
@@ -20,14 +20,20 @@ public final class PlayController {
 
     public PlayController(GameSession session) { this.session = Objects.requireNonNull(session); }
 
-    public void submit(String line) {
+    @Override public void submit(String line) {
         if (line != null && !line.isBlank() && session.isRunning()) session.runLine(line.trim());
     }
 
-    public boolean keyPressed(KeyCode key) {
+    @Override public boolean keyPressed(KeyCode key) {
         String word = key == null ? null : KEYS.get(key);
         if (word == null) return false;
         submit(word);
         return true;
+    }
+    @Override public String name() { return "play"; }
+
+    @Override public String keyHelp() {
+        return "Arrows / WASD: move · Space: attack · X / PgDn: descend\n"
+                + "L: look · T: take · U: undo · Q: quests · Esc: leave command box";
     }
 }

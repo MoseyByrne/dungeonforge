@@ -1,6 +1,10 @@
 package dungeonforge.gui;
 
 import dungeonforge.session.GameSession;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -13,9 +17,9 @@ public final class DungeonForgeApp extends Application {
         GameViewModel vm = new GameViewModel();
         GameSession session = GameSession.start("Adventurer", vm);
         vm.watch(session);
-        PlayController controller = new PlayController(session);
+        List<GameController> controllers = controllersFor(getParameters().getNamed(), session);
         FXMLLoader loader = new FXMLLoader(DungeonForgeApp.class.getResource("dungeon.fxml"));
-        loader.setControllerFactory(type -> new DungeonView(vm, controller));
+        loader.setControllerFactory(type -> new DungeonView(vm, controllers));
         Parent root = loader.load();
         Scene scene = new Scene(root, 1120, 780);
         scene.getStylesheets().add(DungeonForgeApp.class.getResource("dungeon.css").toExternalForm());
@@ -26,6 +30,12 @@ public final class DungeonForgeApp extends Application {
         vm.runningProperty().addListener((obs, wasRunning, running) -> { if (!running) stage.close(); });
         stage.show();
         ((DungeonView) loader.getController()).focusMap();
+    }
+
+    static List<GameController> controllersFor(Map<String, String> named, GameSession session) throws IOException {
+        GameController play = new PlayController(session);
+        if (!named.containsKey("replay")) return List.of(play);
+        return List.of(new ReplayController(session, ReplayController.readScript(Path.of(named.get("replay")))), play);
     }
 
     public static void main(String[] args) { launch(args); }
