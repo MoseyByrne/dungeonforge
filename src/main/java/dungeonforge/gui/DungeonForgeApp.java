@@ -1,30 +1,31 @@
 package dungeonforge.gui;
 
-import dungeonforge.Main;
+import dungeonforge.session.GameSession;
 import javafx.application.Application;
-import javafx.geometry.Insets;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.Label;
-import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
-/**
- * Week 15, Part 0: the environment check. If  mvn javafx:run  opens this window, JavaFX works
- * on your machine and every later story will too. US-12.4 replaces this whole file.
- */
-public class DungeonForgeApp extends Application {
-
-    @Override
-    public void start(Stage stage) {
-        Label line1 = new Label("DungeonForge " + Main.VERSION);
-        Label line2 = new Label("JavaFX " + System.getProperty("javafx.runtime.version")
-                + " on Java " + System.getProperty("java.version"));
-        Label line3 = new Label("If you can read this, Part 0 is done. Close the window.");
-        VBox root = new VBox(8, line1, line2, line3);
-        root.setPadding(new Insets(24));
-        stage.setTitle("DungeonForge - environment check");
-        stage.setScene(new Scene(root));
+/** Composition root: one session shared by the model observer and input controller. */
+public final class DungeonForgeApp extends Application {
+    @Override public void start(Stage stage) throws Exception {
+        GameViewModel vm = new GameViewModel();
+        GameSession session = GameSession.start("Adventurer", vm);
+        vm.watch(session);
+        PlayController controller = new PlayController(session);
+        FXMLLoader loader = new FXMLLoader(DungeonForgeApp.class.getResource("dungeon.fxml"));
+        loader.setControllerFactory(type -> new DungeonView(vm, controller));
+        Parent root = loader.load();
+        Scene scene = new Scene(root, 1120, 780);
+        scene.getStylesheets().add(DungeonForgeApp.class.getResource("dungeon.css").toExternalForm());
+        stage.titleProperty().bind(vm.titleProperty());
+        stage.setScene(scene);
+        stage.setMinWidth(850);
+        stage.setMinHeight(640);
+        vm.runningProperty().addListener((obs, wasRunning, running) -> { if (!running) stage.close(); });
         stage.show();
+        ((DungeonView) loader.getController()).focusMap();
     }
 
     public static void main(String[] args) { launch(args); }
