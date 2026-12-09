@@ -212,7 +212,7 @@ mvn javafx:run
 **5.2** Play `walkthrough15.txt` in the window: arrows/WASD and Space where you can, a click on a
 gold square at least once, typing only where you must. Count each.
 
-> Pending the interactive window check on Windows. Run `mvn javafx:run`, follow `scripts/walkthrough15.txt`, and record the actual keyboard, gold-door click, and typed-command counts. Also check resizing, health/log/pack/action updates, typing without triggering shortcuts, and Esc returning focus to the map.
+> Windows check confirmed by Mo on December 9, 2026: all panels appeared and resized correctly; typing `equip sword`, pressing Esc, moving north with ↑, and attacking with Space worked. Full walkthrough input counts and a manual gold-door click have not yet been recorded; the earlier automated UI walkthrough is separate evidence.
 
 **5.3** Two classes could be called "the controller" this week. Name both, and say which one MVC
 means.
@@ -232,7 +232,7 @@ Validation: `mvn clean test` — **283 tests, 0 failures, 0 errors, 0 skipped** 
 ## 6. Strategy — controller and look (end of US-12.6)
 
 ```bash
-diff <(git show <your-US-12.5-sha>:src/main/java/dungeonforge/gui/MapPainter.java | sed -n '/void drawTile/,/^    }/p') \
+diff <(git show 39bf791:src/main/java/dungeonforge/gui/MapPainter.java | sed -n '/void drawTile/,/^    }/p') \
      <(sed -n '/void drawTile/,/^    }/p' src/main/java/dungeonforge/gui/TilesRenderer.java)
 python3 scripts/codeonly.py src/main/java/dungeonforge/gui/DungeonView.java | grep -c 'PlayController\|ReplayController'
 mvn javafx:run -Djavafx.args="--replay=scripts/walkthrough15.txt"
@@ -240,39 +240,50 @@ mvn javafx:run -Djavafx.args="--replay=scripts/walkthrough15.txt"
 
 **6.1** How many lines does the `diff` print, and what is the one difference?
 
-> ✍️ _your answer_
+> 4 output lines (`1c1`, the old declaration, `---`, and the new declaration). Only the declaration changes from `private void drawTile(...)` to `@Override public void drawTile(...)`; the method body is unchanged.
 
 **6.2** Write the grep count.
 
-> ✍️ _your answer_
+> `0`: the view refers to `GameController`, not the concrete play/replay classes.
 
 **6.3** In the window: press Space sixty times. Which level and which mode are you in? Switch to
 `play` and press an arrow. What happens, and which pattern decided it?
 
-> ✍️ _your answer_
+> Automated headless JavaFX check, using the real window event filter: after 60 Space presses, Level 3: Frost, room `L3R7`, mode `Combat`. Switching to `play` changes the help and input strategy without replacing the session. Pressing ↑ submits `north`; the room stays `L3R7` because Combat State refuses movement. Strategy chooses the meaning of the key; State decides whether the resulting command is allowed. Windows confirmation by Mo on December 9, 2026: all four checks passed—60 replay steps reached the expected location/mode; switching among `ascii`, `fog(tiles)`, and `tiles` worked; selecting `play` restored manual control; ↑ was refused during combat, and Space attacked under player control.
 
 **6.4** `FogOfWarRenderer` holds another `TileRenderer` and adds a rule in front of it. Which
 earlier pattern is that shape, and what is it doing differently from the Week 9 one?
 
-> ✍️ _your answer_
+> Decorator. `FogOfWarRenderer` wraps any `TileRenderer`, filters visibility, and delegates drawing. Week 9 decorated weapons to add damage/description behavior; this wrapper changes presentation visibility without changing items or game rules. The painter also hides corridors if either endpoint is hidden.
 
 ---
 
 ## 7. The receipt — what did a whole GUI cost the model? (end of US-12.6)
 
 ```bash
-git diff --stat <your-US-12.3-sha> -- src/main/java ':!src/main/java/dungeonforge/gui'
+git diff --stat b946d00 -- src/main/java ':!src/main/java/dungeonforge/gui'
 ls src/main/java/dungeonforge/gui | wc -l
 bash scripts/verify_wk15.sh | tail -1
 ```
 
 **7.1** Paste the `--stat` output and the two other results.
 
-> ✍️ _your answer_
+> Measured against the US-12.3 commit `b946d00`:
+
+```text
+ src/main/java/dungeonforge/events/EventType.java    | 1 +
+ src/main/java/dungeonforge/session/GameSession.java | 1 +
+ 2 files changed, 2 insertions(+)
+
+15
+55 / 55
+```
+
+Validation: `mvn clean test` — **293 tests, 0 failures, 0 errors, 0 skipped**. The verification script now expects this repository's actual total (the starter's 282 plus 11 pre-existing tests). The supplied ten US-12.6 tests are included. A separate headless JavaFX smoke check verified actual FXML/CSS loading, toolbar selection and help updates, 60 replay key events, live takeover, resumed victory, log/transcript equality, comment/blank script filtering, stopping after quit, and fog hiding corridors to hidden rooms.
 
 **7.2** Of those 12 lines, how many are comments, and what do the rest do?
 
-> ✍️ _your answer_
+> The worksheet anticipates 12 lines, but this implementation adds only 2 outside `gui`, with 0 comment lines: one adds `TURN_ENDED` to `EventType`, and one publishes it after `syncState()` in `GameSession.runLine`. All GUI, replay, and rendering behavior lives in the GUI package.
 
 ---
 
@@ -281,7 +292,7 @@ bash scripts/verify_wk15.sh | tail -1
 **8.1** One thing MVC bought, with a number from §7. One thing it cost, with a number from §5
 or §4.
 
-> ✍️ _your answer_
+> MVC bought a second interface and interchangeable input/rendering strategies with only 2 added production lines outside `gui` (§7). It cost an observable presentation layer: the 22 US-12.4 tests check snapshots, properties, notifications, and synchronization (§4).
 
 **8.2** Hours per story, actual:
 

@@ -1,5 +1,6 @@
 package dungeonforge.gui;
 
+import java.util.List;
 import javafx.collections.ListChangeListener;
 import javafx.fxml.FXML;
 import javafx.scene.canvas.Canvas;
@@ -11,7 +12,8 @@ import javafx.scene.layout.*;
 /** FXML controller: wires the composite of widgets to the observable presentation. */
 public final class DungeonView {
     private final GameViewModel vm;
-    private final PlayController controller;
+    private final List<GameController> controllers;
+    private GameController controller;
     private final MapPainter painter = new MapPainter();
     @FXML private BorderPane root;
     @FXML private VBox header;
@@ -25,6 +27,8 @@ public final class DungeonView {
     @FXML private Pane mapHolder;
     @FXML private Canvas mapCanvas;
     @FXML private Label keyHelp;
+    @FXML private HBox controllerButtons;
+    @FXML private HBox rendererButtons;
     @FXML private VBox sidePanel;
     @FXML private ListView<String> logList;
     @FXML private TreeView<String> packTree;
@@ -34,12 +38,15 @@ public final class DungeonView {
     @FXML private TextField commandBox;
     @FXML private Button sendButton;
 
-    public DungeonView(GameViewModel vm, PlayController controller) {
+    public DungeonView(GameViewModel vm, List<GameController> controllers) {
         this.vm = vm;
-        this.controller = controller;
+        this.controllers = List.copyOf(controllers);
+        if (this.controllers.isEmpty()) throw new IllegalArgumentException("At least one controller is required");
+        this.controller = this.controllers.getFirst();
     }
 
     @FXML private void initialize() {
+        showToolbar();
         titleLabel.textProperty().bind(vm.titleProperty());
         locationLabel.textProperty().bind(vm.locationProperty());
         modeLabel.textProperty().bind(vm.modeProperty());
@@ -87,6 +94,42 @@ public final class DungeonView {
         rebuildPack();
         rebuildActions();
         redraw();
+    }
+
+    private void showToolbar() {
+        ToggleGroup inputGroup = new ToggleGroup();
+        for (GameController choice : controllers) {
+            ToggleButton button = new ToggleButton(choice.name());
+            button.setToggleGroup(inputGroup);
+            button.setSelected(choice == controller);
+            button.setOnAction(event -> {
+                button.setSelected(true);
+                use(choice);
+                mapCanvas.requestFocus();
+            });
+            controllerButtons.getChildren().add(button);
+        }
+        ToggleGroup lookGroup = new ToggleGroup();
+        List<TileRenderer> looks = List.of(new TilesRenderer(), new AsciiRenderer(),
+                new FogOfWarRenderer(new TilesRenderer()));
+        for (TileRenderer look : looks) {
+            ToggleButton button = new ToggleButton(look.name());
+            button.setToggleGroup(lookGroup);
+            button.setSelected(look == looks.getFirst());
+            button.setOnAction(event -> {
+                button.setSelected(true);
+                painter.setRenderer(look);
+                redraw();
+                mapCanvas.requestFocus();
+            });
+            rendererButtons.getChildren().add(button);
+        }
+        use(controller);
+    }
+
+    private void use(GameController next) {
+        controller = next;
+        keyHelp.setText(next.keyHelp());
     }
 
     @FXML private void submitCommand() {

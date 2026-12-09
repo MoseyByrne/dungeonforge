@@ -20,7 +20,12 @@
             <Pane fx:id="mapHolder" VBox.vgrow="ALWAYS" minWidth="0" minHeight="0">
                 <children><Canvas fx:id="mapCanvas" focusTraversable="true"/></children>
             </Pane>
-            <Label fx:id="keyHelp" wrapText="true" text="Arrows / WASD: move · Space: attack · X / PgDn: descend&#10;L: look · T: take · U: undo · Q: quests · Esc: leave command box&#10;@: you · ?: unseen · !: monster · &gt;: stairs · $: loot · Gold outline: clickable door"/>
+            <HBox spacing="12">
+                <HBox fx:id="controllerButtons" spacing="4"/>
+                <HBox fx:id="rendererButtons" spacing="4"/>
+            </HBox>
+            <Label fx:id="keyHelp" wrapText="true"/>
+            <Label wrapText="true" text="@: you · ?: unseen · !: monster · &gt;: stairs · $: loot · Gold: clickable door"/>
         </VBox>
     </center>
     <right>
