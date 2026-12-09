@@ -249,7 +249,7 @@ mvn javafx:run -Djavafx.args="--replay=scripts/walkthrough15.txt"
 **6.3** In the window: press Space sixty times. Which level and which mode are you in? Switch to
 `play` and press an arrow. What happens, and which pattern decided it?
 
-> Automated headless JavaFX check, using the real window event filter: after 60 Space presses, Level 3: Frost, room `L3R7`, mode `Combat`. Switching to `play` changes the help and input strategy without replacing the session. Pressing ↑ submits `north`; the room stays `L3R7` because Combat State refuses movement. Strategy chooses the meaning of the key; State decides whether the resulting command is allowed. Windows confirmation of the new toolbar and replay behavior remains pending.
+> Automated headless JavaFX check, using the real window event filter: after 60 Space presses, Level 3: Frost, room `L3R7`, mode `Combat`. Switching to `play` changes the help and input strategy without replacing the session. Pressing ↑ submits `north`; the room stays `L3R7` because Combat State refuses movement. Strategy chooses the meaning of the key; State decides whether the resulting command is allowed. Windows confirmation by Mo on December 9, 2026: all four checks passed—60 replay steps reached the expected location/mode; switching among `ascii`, `fog(tiles)`, and `tiles` worked; selecting `play` restored manual control; ↑ was refused during combat, and Space attacked under player control.
 
 **6.4** `FogOfWarRenderer` holds another `TileRenderer` and adds a rule in front of it. Which
 earlier pattern is that shape, and what is it doing differently from the Week 9 one?
