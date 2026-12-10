@@ -212,7 +212,7 @@ mvn javafx:run
 **5.2** Play `walkthrough15.txt` in the window: arrows/WASD and Space where you can, a click on a
 gold square at least once, typing only where you must. Count each.
 
-> Windows check confirmed by Mo on December 9, 2026: all panels appeared and resized correctly; typing `equip sword`, pressing Esc, moving north with ↑, and attacking with Space worked. Full walkthrough input counts and a manual gold-door click have not yet been recorded; the earlier automated UI walkthrough is separate evidence.
+>Used 93 keyboard shortcuts, 1 mouse movement click, and 13 typed commands.
 
 **5.3** Two classes could be called "the controller" this week. Name both, and say which one MVC
 means.
@@ -297,14 +297,14 @@ or §4.
 **8.2** Hours per story, actual:
 
 | Story | Points | Hours |
-|---|---|---|
-| US-12.1 | 3 | |
-| US-12.2 | 2 | |
-| US-12.3 | 2 | |
-| US-12.4 | 3 | |
-| US-12.5 | 3 | |
-| US-12.6 | 3 | |
+|---|---|-------|
+| US-12.1 | 3 | 4     |
+| US-12.2 | 2 | 4     |
+| US-12.3 | 2 | 3     |
+| US-12.4 | 3 | .5    |
+| US-12.5 | 3 | 3     |
+| US-12.6 | 3 | 4     |
 
 **8.3 Retro line.** One sentence: what would you tell yourself on day one of this course?
 
-> ✍️ _your answer_
+> Just take it one step at a time.
