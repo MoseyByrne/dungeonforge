@@ -212,7 +212,9 @@ mvn javafx:run
 **5.2** Play `walkthrough15.txt` in the window: arrows/WASD and Space where you can, a click on a
 gold square at least once, typing only where you must. Count each.
 
->Used 93 keyboard shortcuts, 1 mouse movement click, and 13 typed commands.
+> Used 93 keyboard shortcuts, 1 mouse movement click, and 13 typed commands.
+
+![DungeonForge showing Victory in Winterfell (L4R7) and the Survivor achievement after opening the Tyrant’s Hoard](screenshots/week15/victory.webp)
 
 **5.3** Two classes could be called "the controller" this week. Name both, and say which one MVC
 means.
@@ -225,7 +227,7 @@ a locked chest show?
 
 > `Item.children()` returns the iterator used recursively for every item. Leaves return an empty iterator; containers expose their children. A locked chest returns an empty iterator, so the tree shows its locked label with no contents until it is unlocked.
 
-Validation: `mvn clean test` — **283 tests, 0 failures, 0 errors, 0 skipped** (268 existing plus the 15 supplied US-12.5 tests). A separate headless JavaFX smoke check loaded the real FXML/CSS, checked health/pack bindings, keyboard dispatch, typing isolation, Esc, Send and resizing, and drove the walkthrough through the actual view to victory using keyboard events, a mouse click and text submissions. This automated check is separate from the pending Windows play-through in §5.2. No production code outside `gui` changed.
+Validation: `mvn clean test` — **283 tests, 0 failures, 0 errors, 0 skipped** (268 existing plus the 15 supplied US-12.5 tests). A separate headless JavaFX smoke check loaded the real FXML/CSS, checked health/pack bindings, keyboard dispatch, typing isolation, Esc, Send and resizing, and drove the walkthrough through the actual view to victory using keyboard events, a mouse click and text submissions. This automated check is separate from the manual Windows play-through in §5.2. No production code outside `gui` changed.
 
 ---
 
