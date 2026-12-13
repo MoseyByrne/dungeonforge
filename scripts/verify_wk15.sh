@@ -89,7 +89,7 @@ ok "US-12.6 AC7  take over on the same session"                     "$(tested aP
 echo "== the suite =="
 ok "mvn test exits clean"                                           "$mvnrc" 0
 
-# This repository includes 11 tests beyond the supplied 282-test starter total.
-ok "293 tests, none failing"                                        "$tests" "293 run, 0 failed"
+# This repository includes 12 tests beyond the supplied 282-test starter total.
+ok "294 tests, none failing"                                        "$tests" "294 run, 0 failed"
 echo
 echo "$pass / $total"
