@@ -303,12 +303,14 @@ public class MvcTest {
             session.runLine(line);
         }
         assertEquals("won", vm.outcomeProperty().get());
+        assertEquals("Victory", vm.modeProperty().get());
 
         GameViewModel other = new GameViewModel();
         GameSession quitter = GameSession.start("Tester", other);
         other.watch(quitter);
         quitter.runLine("quit");
         assertEquals("left", other.outcomeProperty().get());
+        assertEquals("Game Over", other.modeProperty().get());
         assertFalse(other.runningProperty().get(), "the window closes on this");
     }
 

@@ -75,7 +75,7 @@ public final class GameViewModel implements GameEventListener {
         seen.add(current);
         title.set("DungeonForge — " + player.getName());
         location.set("Level " + level.getDepth() + ": " + level.getThemeName() + " — " + current.getId());
-        mode.set(ctx.getState().name());
+        mode.set(ctx.isWon() ? "Victory" : ctx.getState().name());
         stats.set("HP " + player.getHp() + "/" + player.getMaxHp()
                 + "  ATK " + player.getAttackPower() + "  DEF " + player.getDefense()
                 + "  Gold " + player.getGold() + "  XP " + player.getXp());
