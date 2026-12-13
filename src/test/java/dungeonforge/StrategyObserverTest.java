@@ -18,6 +18,7 @@ import dungeonforge.events.GameEvent;
 import dungeonforge.events.GameEventListener;
 import dungeonforge.events.QuestTracker;
 import dungeonforge.factory.MonsterFactory;
+import dungeonforge.states.FleeingState;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -204,6 +205,41 @@ class StrategyObserverTest {
         bus.subscribe(holder[0]);
         assertDoesNotThrow(() -> bus.publish(GameEvent.message("boom")));
         assertEquals(0, bus.listenerCount());
+    }
+
+    @Test
+    void onlyTheFirstClearOfEachOccupiedRoomCounts() {
+        EventBus bus = new EventBus();
+        QuestTracker tracker = new QuestTracker(bus);
+        bus.subscribe(tracker);
+        var goal = tracker.getQuests().stream()
+                .filter(q -> q.getTrigger() == EventType.ROOM_CLEARED).findFirst().orElseThrow();
+        Combat combat = new Combat(bus);
+        Player player = new Player("P");
+
+        combat.monsterTurns(player, new Room("L1R0"));
+        assertEquals(0, goal.getProgress(), "the empty starting room does not count");
+
+        Room first = new Room("L1R1");
+        Monster guard = new Monster("Guard", 1, 1, 1);
+        first.addMonster(guard);
+        combat.playerStrikes(player, guard);
+        combat.monsterTurns(player, first);
+        assertEquals(1, goal.getProgress());
+        // Taking and dropping a chest runs more turns in the same room.
+        for (int i = 0; i < 6; i++) combat.monsterTurns(player, first);
+        assertEquals(1, goal.getProgress());
+
+        for (int i = 2; i <= 6; i++) {
+            Room room = new Room("L1R" + i);
+            Monster runner = wounded(100, 99);
+            runner.setState(new FleeingState());
+            room.addMonster(runner);
+            combat.monsterTurns(player, room);
+            combat.monsterTurns(player, first);
+            assertEquals(i, goal.getProgress());
+            assertEquals(i == 6, goal.isComplete());
+        }
     }
 
     @Test

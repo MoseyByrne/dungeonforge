@@ -14,7 +14,9 @@ import dungeonforge.damage.DamagePipeline;
 import dungeonforge.damage.Hit;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * WEEK 5 -- strategies decide HOW a monster fights.
@@ -28,6 +30,7 @@ public class Combat {
 
     private final EventBus bus;
     private final DamagePipeline pipeline;
+    private final Set<String> clearedRooms = new HashSet<>();
 
     public Combat(EventBus bus) {
         this(bus, DamagePipeline.standard());
@@ -44,6 +47,8 @@ public class Combat {
 
     /** One round of MONSTER actions. */
     public void monsterTurns(Player player, Room room) {
+        // A slain monster stays in the room, but a fleeing one is removed during its turn.
+        boolean hadMonsters = !room.getMonsters().isEmpty();
         for (Monster m : livingMonsters(room)) {
             monsterActs(m, player, room);
 
@@ -66,7 +71,7 @@ public class Combat {
         }
         if (!player.isAlive()) {
             bus.publish(GameEvent.of(EventType.PLAYER_DIED));
-        } else if (!hasLiving(room)) {
+        } else if (hadMonsters && !hasLiving(room) && clearedRooms.add(room.getId())) {
             bus.publish(GameEvent.of(EventType.ROOM_CLEARED, "room", room.getId()));
         }
     }
