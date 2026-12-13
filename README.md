@@ -6,8 +6,16 @@ Textbook: Freeman & Robson, *Head First Design Patterns*, 2nd ed.
 
 ## Status
 
-**Week 2 — walking skeleton.** The program compiles, runs, prints a banner and passes its
-tests. There is no game yet. That starts in Week 3 with the Singleton.
+**Week 15 · Sprint 12 — Playable in JavaFX and the console**
+
+Explore four dungeon levels, fight monsters, and collect enchanted gear. Find the Tyrant’s Key
+and unlock the Tyrant’s Hoard in Winterfell to win.
+
+Run `mvn javafx:run` to open the game window. You can play with the keyboard, mouse, or typed
+commands, switch map styles, and take control during a replay.
+
+**Week 15 verification** — All 294 tests and 55 acceptance checks passed.
+[View the victory screenshot](docs/screenshots/week15/victory.webp) · [Review the lab evidence](docs/evidence.week15.md)
 
 ## Run it
 
