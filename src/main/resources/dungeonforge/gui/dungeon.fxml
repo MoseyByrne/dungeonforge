@@ -25,7 +25,7 @@
                 <HBox fx:id="rendererButtons" spacing="4"/>
             </HBox>
             <Label fx:id="keyHelp" wrapText="true"/>
-            <Label wrapText="true" text="@: you · ?: unseen · !: monster · &gt;: stairs · $: loot · Gold: clickable door"/>
+            <Label wrapText="true" text="\@: you · ?: unseen · !: monster · &gt;: stairs · $: loot · Gold: clickable door"/>
         </VBox>
     </center>
     <right>
